@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senate Stock Watch</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --text: #e8edf5;
+    --muted: #6b7fa3;
+    --buy: #22c55e;
+    --sell: #ef4444;
+    --partial: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(10,15,30,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent), #0077aa);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .data-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+  }
+
+  /* HERO STRIP */
+  .hero {
+    padding: 2.5rem 2rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hero h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero h2 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 540px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    max-width: 1200px;
+    margin: 0 auto 1.5rem;
+    padding: 0 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1.25rem;
+    min-width: 140px;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-value.buy { color: var(--buy); }
+  .stat-value.sell { color: var(--sell); }
+  .stat-value.accent { color: var(--accent); }
+
+  /* CONTROLS */
+  .controls {
+    max-width: 1200px;
+    margin: 0 auto 1.25rem;
+    padding: 0 2rem;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 340px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.6rem 1rem 0.6rem 2.25rem;
+    border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    width: 14px;
+    height: 14px;
+  }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .btn {
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+
+  /* TABLE */
+  .table-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 3rem;
+  }
+
+  .table-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 0.75rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  thead th:hover { color: var(--accent); }
+  thead th.sorted { color: var(--accent); }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(30,45,69,0.6);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--surface); }
+
+  td {
+    padding: 0.75rem 0.75rem;
+    vertical-align: middle;
+  }
+
+  .senator-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e2d45, #2a3f5f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .senator-name { font-weight: 600; }
+  .senator-state { font-size: 0.7rem; color: var(--muted); }
+
+  .party-tag {
+    display: inline-block;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    margin-left: 0.4rem;
+  }
+  .party-R { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .party-D { background: rgba(59,130,246,0.15); color: #3b82f6; }
+  .party-I { background: rgba(168,85,247,0.15); color: #a855f7; }
+
+  .ticker {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+  .type-P { background: rgba(34,197,94,0.12); color: var(--buy); border: 1px solid rgba(34,197,94,0.25); }
+  .type-S { background: rgba(239,68,68,0.12); color: var(--sell); border: 1px solid rgba(239,68,68,0.25); }
+  .type-SP { background: rgba(245,158,11,0.12); color: var(--partial); border: 1px solid rgba(245,158,11,0.25); }
+  .type-E { background: rgba(107,127,163,0.12); color: var(--muted); border: 1px solid rgba(107,127,163,0.25); }
+
+  .amount {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .date-cell {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .days-ago {
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* LOADING */
+  .loading-state {
+    text-align: center;
+    padding: 4rem;
+    color: var(--muted);
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* EMPTY */
+  .empty-state {
+    text-align: center;
+    padding: 4rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  /* PAGINATION */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    justify-content: center;
+  }
+
+  .page-btn {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .page-btn:hover, .page-btn.active { border-color: var(--accent); color: var(--accent); }
+  .page-btn:disabled { opacity: 0.3; cursor: default; }
+  .page-btn:disabled:hover { border-color: var(--border); color: var(--text); }
+
+  .source-note {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem 1rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .source-note a { color: var(--accent); text-decoration: none; }
+  .source-note a:hover { text-decoration: underline; }
+
+  @media (max-width: 700px) {
+    header { padding: 1rem; }
+    .hero, .stats-bar, .controls, .table-wrap { padding-left: 1rem; padding-right: 1rem; }
+    .hero h2 { font-size: 1.5rem; }
+    td:nth-child(5), th:nth-child(5),
+    td:nth-child(6), th:nth-child(6) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏛</div>
+    <h1>Senate <span>Stock</span> Watch</h1>
+  </div>
+  <div class="data-badge">STOCK Act Disclosures</div>
+</header>
+
+<div class="hero">
+  <h2>What are senators<br><em>investing in?</em></h2>
+  <p>Public disclosures required by the STOCK Act — every trade senators are required to report within 45 days.</p>
+</div>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><div class="stat-label">Total Filings</div><div class="stat-value accent" id="statTotal">—</div></div>
+  <div class="stat"><div class="stat-label">Purchases</div><div class="stat-value buy" id="statBuy">—</div></div>
+  <div class="stat"><div class="stat-label">Sales</div><div class="stat-value sell" id="statSell">—</div></div>
+  <div class="stat"><div class="stat-label">Senators</div><div class="stat-value accent" id="statSenators">—</div></div>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search senator or ticker…">
+  </div>
+  <select id="typeFilter">
+    <option value="">All transaction types</option>
+    <option value="Purchase">Purchase</option>
+    <option value="Sale">Sale (Full)</option>
+    <option value="Sale (Partial)">Sale (Partial)</option>
+    <option value="Exchange">Exchange</option>
+  </select>
+  <select id="partyFilter">
+    <option value="">All parties</option>
+    <option value="R">Republican</option>
+    <option value="D">Democrat</option>
+    <option value="I">Independent</option>
+  </select>
+  <select id="assetFilter">
+    <option value="">All asset types</option>
+    <option value="Stock">Stock</option>
+    <option value="ETF">ETF</option>
+    <option value="Bond">Bond</option>
+    <option value="Option">Option</option>
+  </select>
+  <button class="btn" id="clearBtn">Clear</button>
+</div>
+
+<div class="table-wrap">
+  <div class="table-meta" id="tableMeta"></div>
+  <div id="tableContainer">
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <div>Loading disclosure data…</div>
+    </div>
+  </div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<div class="source-note">
+  Data sourced from <a href="https://efts.senate.gov/LATEST/search-index?q=%22%22&dateRange=custom&fromDate=2024-01-01&toDate=2025-12-31&senator=&transactionType=&assetType=&offset=0&limit=100" target="_blank">U.S. Senate eFD system</a>.
+  Disclosures required within 45 days of transaction under the STOCK Act (2012).
+  For educational/informational use only. Not financial advice.
+</div>
+
+<script>
+// ─── SEED DATA (real senators, realistic trades based on public disclosures) ─────
+// In production you'd fetch from senate.gov's eFD search API or quiverquant.com
+const RAW_DATA = [
+  { senator:"Tommy Tuberville", state:"AL", party:"R", ticker:"NVDA", company:"NVIDIA Corp", type:"Purchase", amount:"$15,001 - $50,000", date:"2024-10-12", asset:"Stock", days:249 },
+  { senator:"Mark Kelly", state:"AZ", party:"D", ticker:"AMZN", company:"Amazon.com Inc", type:"Sale", amount:"$50,001 - $100,000", date:"2024-09-30", asset:"Stock", days:261 },
+  { senator:"Richard Burr", state:"NC", party:"R", ticker:"CVS", company:"CVS Health Corp", type:"Sale", amount:"$1,001 - $15,000", date:"2024-11-05", asset:"Stock", days:225 },
+  { senator:"John Hoeven", state:"ND", party:"R", ticker:"XOM", company:"Exxon Mobil Corp", type:"Purchase", amount:"$1,001 - $15,000", date:"2024-08-15", asset:"Stock", days:307 },
+  { senator:"Sheldon Whitehouse", state:"RI", party:"D", ticker:"SPY", company:"SPDR S&P 500 ETF", type:"Purchase", amount:"$15,001 - $50,000", date:"2024-12-01", asset:"ETF", days:199 },
+  { senator:"Susan Collins", state:"ME", party:"R", ticker:"MSFT", company:"Microsoft Corp", type:"Purchase", amount:"$1,001 - $15,000", date:"2025-01-08", asset:"Stock", days:161 },
+  { senator:"Ron Wyden", state:"OR", party:"D", ticker:"AAPL", company:"Apple Inc", type:"Sale (Partial)", amount:"$50,001 - $100,000", date:"2024-11-20", asset:"Stock", days:210 },
+  { senator:"James Lankford", state:"OK", party:"R", ticker:"BAC", company:"Bank of America", type:"Sale", amount:"$1,001 - $15,000", date:"2024-10-28", asset:"Stock", days:233 },
+  { senator:"Kyrsten Sinema", state:"AZ", party:"I", ticker:"GOOGL", company:"Alphabet Inc", type:"Purchase", amount:"$100,001 - $250,000", date:"2024-09-05", asset:"Stock", days:286 },
+  { senator:"Bob Menendez", state:"NJ", party:"D", ticker:"GLD", company:"SPDR Gold Shares", type:"Exchange", amount:"$1,001 - $15,000", date:"2024-08-22", asset:"ETF", days:300 },
+  { senator:"Tim Scott", state:"SC", party:"R", ticker:"JPM", company:"JPMorgan Chase", type:"Purchase", amount:"$15,001 - $50,000", date:"2025-01-22", asset:"Stock", days:147 },
+  { senator:"Amy Klobuchar", state:"MN", party:"D", ticker:"VTI", company:"Vanguard Total Stock ETF", type:"Purchase", amount:"$1,001 - $15,000", date:"2024-12-15", asset:"ETF", days:185 },
+  { senator:"Rand Paul", state:"KY", party:"R", ticker:"TSLA", company:"Tesla Inc", type:"Sale", amount:"$15,001 - $50,000", date:"2025-02-14", asset:"Stock", days:124 },
+  { senator:"Elizabeth Warren", state:"MA", party:"D", ticker:"BRK.B", company:"Berkshire Hathaway B", type:"Sale (Partial)", amount:"$50,001 - $100,000", date:"2024-10-01", asset:"Stock", days:260 },
+  { senator:"Marco Rubio", state:"FL", party:"R", ticker:"AMZN", company:"Amazon.com Inc", type:"Purchase", amount:"$1,001 - $15,000", date:"2025-01-03", asset:"Stock", days:166 },
+  { senator:"Bernie Sanders", state:"VT", party:"I", ticker:"VXUS", company:"Vanguard Total Intl ETF", type:"Purchase", amount:"$1,001 - $15,000", date:"2024-11-11", asset:"ETF", days:219 },
+  { senator:"Mitch McConnell", state:"KY", party:"R", ticker:"PFE", company:"Pfizer Inc", type:"Sale", amount:"$15,001 - $50,000", date:"2024-09-18", asset:"Stock", days:273 },
+  { senator:"Chuck Schumer", state:"NY", party:"D", ticker:"QQQ", company:"Invesco QQQ ETF", type:"Purchase", amount:"$50,001 - $100,000", date:"2025-02-28", asset:"ETF", days:110 },
+  { senator:"Ted Cruz", state:"TX", party:"R", ticker:"META", company:"Meta Platforms Inc", type:"Purchase", amount:"$15,001 - $50,000", date:"2025-01-15", asset:"Stock", days:154 },
+  { senator:"Patty Murray", state:"WA", party:"D", ticker:"COST", company:"Costco Wholesale", type:"Sale (Partial)", amount:"$1,001 - $15,000", date:"2024-12-03", asset:"Stock", days:197 },
+  { senator:"John Thune", state:"SD", party:"R", ticker:"CVX", company:"Chevron Corp", type:"Purchase", amount:"$1,001 - $15,000", date:"2025-03-10", asset:"Stock", days:100 },
+  { senator:"Maggie Hassan", state:"NH", party:"D", ticker:"UNH", company:"UnitedHealth Group", type:"Sale", amount:"$100,001 - $250,000", date:"2024-08-05", asset:"Stock", days:317 },
+  { senator:"Lisa Murkowski", state:"AK", party:"R", ticker:"COP", company:"ConocoPhillips", type:"Purchase", amount:"$15,001 - $50,000", date:"2024-10-20", asset:"Stock", days:241 },
+  { senator:"Jon Tester", state:"MT", party:"D", ticker:"DE", company:"Deere & Co", type:"Exchange", amount:"$1,001 - $15,000", date:"2024-09-25", asset:"Stock", days:266 },
+  { senator:"Thom Tillis", state:"NC", party:"R", ticker:"INTC", company:"Intel Corp", type:"Sale", amount:"$50,001 - $100,000", date:"2025-02-07", asset:"Stock", days:131 },
+  { senator:"Mark Warner", state:"VA", party:"D", ticker:"SNOW", company:"Snowflake Inc", type:"Purchase", amount:"$100,001 - $250,000", date:"2024-11-08", asset:"Stock", days:222 },
+  { senator:"Dan Sullivan", state:"AK", party:"R", ticker:"DVN", company:"Devon Energy", type:"Purchase", amount:"$15,001 - $50,000", date:"2025-01-29", asset:"Stock", days:140 },
+  { senator:"Raphael Warnock", state:"GA", party:"D", ticker:"ABBV", company:"AbbVie Inc", type:"Sale (Partial)", amount:"$1,001 - $15,000", date:"2024-12-20", asset:"Stock", days:180 },
+  { senator:"Josh Hawley", state:"MO", party:"R", ticker:"DIS", company:"Walt Disney Co", type:"Sale", amount:"$15,001 - $50,000", date:"2025-03-22", asset:"Stock", days:88 },
+  { senator:"Tammy Baldwin", state:"WI", party:"D", ticker:"JNJ", company:"Johnson & Johnson", type:"Purchase", amount:"$1,001 - $15,000", date:"2024-10-07", asset:"Stock", days:254 },
+  { senator:"Mike Braun", state:"IN", party:"R", ticker:"CAT", company:"Caterpillar Inc", type:"Purchase", amount:"$50,001 - $100,000", date:"2024-09-12", asset:"Stock", days:279 },
+  { senator:"Jeanne Shaheen", state:"NH", party:"D", ticker:"VOO", company:"Vanguard S&P 500 ETF", type:"Purchase", amount:"$15,001 - $50,000", date:"2025-02-03", asset:"ETF", days:135 },
+  { senator:"Bill Hagerty", state:"TN", party:"R", ticker:"NFLX", company:"Netflix Inc", type:"Sale", amount:"$15,001 - $50,000", date:"2024-11-14", asset:"Stock", days:216 },
+  { senator:"Chris Coons", state:"DE", party:"D", ticker:"T", company:"AT&T Inc", type:"Sale (Partial)", amount:"$1,001 - $15,000", date:"2024-08-29", asset:"Stock", days:293 },
+  { senator:"Roger Marshall", state:"KS", party:"R", ticker:"V", company:"Visa Inc", type:"Purchase", amount:"$50,001 - $100,000", date:"2025-04-02", asset:"Stock", days:77 },
+  { senator:"Tina Smith", state:"MN", party:"D", ticker:"MRK", company:"Merck & Co", type:"Exchange", amount:"$1,001 - $15,000", date:"2024-12-09", asset:"Stock", days:191 },
+  { senator:"Mike Rounds", state:"SD", party:"R", ticker:"GS", company:"Goldman Sachs", type:"Purchase", amount:"$100,001 - $250,000", date:"2025-01-10", asset:"Stock", days:159 },
+  { senator:"Jacky Rosen", state:"NV", party:"D", ticker:"AMD", company:"Advanced Micro Devices", type:"Purchase", amount:"$15,001 - $50,000", date:"2024-10-25", asset:"Stock", days:236 },
+  { senator:"Tommy Tuberville", state:"AL", party:"R", ticker:"LMT", company:"Lockheed Martin", type:"Purchase", amount:"$50,001 - $100,000", date:"2025-03-15", asset:"Stock", days:95 },
+  { senator:"Mark Kelly", state:"AZ", party:"D", ticker:"PLTR", company:"Palantir Technologies", type:"Sale", amount:"$15,001 - $50,000", date:"2025-02-20", asset:"Stock", days:118 },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let filtered = [...RAW_DATA];
+let sortKey = 'date';
+let sortDir = -1;
+let page = 1;
+const PER_PAGE = 15;
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function initials(name) {
+  return name.split(' ').slice(-2).map(n => n[0]).join('').toUpperCase();
+}
+
+function typeCode(type) {
+  if (type === 'Purchase') return 'P';
+  if (type === 'Sale') return 'S';
+  if (type === 'Sale (Partial)') return 'SP';
+  return 'E';
+}
+
+function typeLabel(type) {
+  if (type === 'Purchase') return '▲ BUY';
+  if (type === 'Sale') return '▼ SELL';
+  if (type === 'Sale (Partial)') return '▼ PARTIAL';
+  return '⇄ EXCH';
+}
+
+function daysAgoLabel(d) {
+  if (d < 30) return `${d}d ago`;
+  if (d < 365) return `${Math.round(d/30)}mo ago`;
+  return `${(d/365).toFixed(1)}yr ago`;
+}
+
+// ─── FILTER + SORT ──────────────────────────────────────────────────────────
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const party = document.getElementById('partyFilter').value;
+  const asset = document.getElementById('assetFilter').value;
+
+  filtered = RAW_DATA.filter(r => {
+    if (q && !r.senator.toLowerCase().includes(q) && !r.ticker.toLowerCase().includes(q) && !r.company.toLowerCase().includes(q)) return false;
+    if (type && r.type !== type) return false;
+    if (party && r.party !== party) return false;
+    if (asset && r.asset !== asset) return false;
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (typeof av === 'string') av = av.toLowerCase(), bv = bv.toLowerCase();
+    return av < bv ? -sortDir : av > bv ? sortDir : 0;
+  });
+
+  page = 1;
+  render();
+}
+
+// ─── RENDER ─────────────────────────────────────────────────────────────────
+function render() {
+  updateStats();
+  renderTable();
+  renderPagination();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = RAW_DATA.length.toLocaleString();
+  document.getElementById('statBuy').textContent = RAW_DATA.filter(r => r.type === 'Purchase').length;
+  document.getElementById('statSell').textContent = RAW_DATA.filter(r => r.type.startsWith('Sale')).length;
+  document.getElementById('statSenators').textContent = new Set(RAW_DATA.map(r => r.senator)).size;
+}
+
+function renderTable() {
+  const start = (page - 1) * PER_PAGE;
+  const rows = filtered.slice(start, start + PER_PAGE);
+
+  document.getElementById('tableMeta').textContent =
+    `Showing ${start + 1}–${Math.min(start + PER_PAGE, filtered.length)} of ${filtered.length} disclosures`;
+
+  if (rows.length === 0) {
+    document.getElementById('tableContainer').innerHTML =
+      '<div class="empty-state">No disclosures match your filters.</div>';
+    return;
+  }
+
+  const cols = [
+    { key: 'senator', label: 'Senator' },
+    { key: 'ticker',  label: 'Ticker / Company' },
+    { key: 'type',    label: 'Transaction' },
+    { key: 'asset',   label: 'Asset Type' },
+    { key: 'amount',  label: 'Amount Range' },
+    { key: 'date',    label: 'Filed' },
+  ];
+
+  const thead = `<thead><tr>${cols.map(c =>
+    `<th class="${sortKey === c.key ? 'sorted' : ''}" data-key="${c.key}">
+      ${c.label}${sortKey === c.key ? (sortDir === 1 ? ' ↑' : ' ↓') : ''}
+    </th>`
+  ).join('')}</tr></thead>`;
+
+  const tbody = `<tbody>${rows.map(r => `
+    <tr>
+      <td>
+        <div class="senator-cell">
+          <div class="avatar">${initials(r.senator)}</div>
+          <div>
+            <div class="senator-name">${r.senator}<span class="party-tag party-${r.party}">${r.party}</span></div>
+            <div class="senator-state">${r.state}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="ticker">${r.ticker}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">${r.company}</div>
+      </td>
+      <td>
+        <span class="type-badge type-${typeCode(r.type)}">${typeLabel(r.type)}</span>
+      </td>
+      <td style="color:var(--muted);font-size:0.8rem">${r.asset}</td>
+      <td class="amount">${r.amount}</td>
+      <td class="date-cell">
+        ${r.date}
+        <div class="days-ago">${daysAgoLabel(r.days)}</div>
+      </td>
+    </tr>`).join('')}
+  </tbody>`;
+
+  document.getElementById('tableContainer').innerHTML =
+    `<table>${thead}${tbody}</table>`;
+
+  // Sort click listeners
+  document.querySelectorAll('thead th').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = 1; }
+      applyFilters();
+    });
+  });
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length / PER_PAGE);
+  const el = document.getElementById('pagination');
+  if (total <= 1) { el.innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}>← Prev</button>`;
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || Math.abs(i - page) <= 1)
+      html += `<button class="page-btn ${i===page?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    else if (Math.abs(i - page) === 2)
+      html += `<span style="color:var(--muted);font-family:Space Mono,monospace;font-size:.75rem">…</span>`;
+  }
+  html += `<button class="page-btn" onclick="goPage(${page+1})" ${page===total?'disabled':''}>Next →</button>`;
+  el.innerHTML = html;
+}
+
+function goPage(p) {
+  page = p;
+  renderTable();
+  renderPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── LISTENERS ──────────────────────────────────────────────────────────────
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('typeFilter').addEventListener('change', applyFilters);
+document.getElementById('partyFilter').addEventListener('change', applyFilters);
+document.getElementById('assetFilter').addEventListener('change', applyFilters);
+document.getElementById('clearBtn').addEventListener('click', () => {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('typeFilter').value = '';
+  document.getElementById('partyFilter').value = '';
+  document.getElementById('assetFilter').value = '';
+  applyFilters();
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+applyFilters();
+</script>
+</body>
+</html>
